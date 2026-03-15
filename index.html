@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة Dr/R.F.A التعليمية | الإدارة المتكاملة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Tajawal', sans-serif; scroll-behavior: smooth; }
+        .admin-sidebar { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .pulse-live { animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+
+    <div id="app-container">
+        <!-- 1️⃣ STARTING PAGE (HOME) -->
+        <section id="home-page" class="min-h-screen flex flex-col">
+            <nav class="p-6 flex justify-between items-center max-w-7xl mx-auto w-full">
+                <div class="flex items-center gap-2">
+                    <div class="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-white font-black text-2xl shadow-lg">R</div>
+                    <span class="text-2xl font-black text-slate-800 tracking-tight">Dr/R.F.A</span>
+                </div>
+                <button onclick="navigateTo('login-page')" class="bg-indigo-600 text-white px-10 py-4 rounded-2xl font-bold hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-200 active:scale-95">دخول المنصة</button>
+            </nav>
+            <main class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                <div class="relative mb-10">
+                    <div class="w-40 h-40 bg-indigo-100 rounded-[3rem] flex items-center justify-center text-indigo-600 rotate-6 shadow-inner">
+                        <i data-lucide="calculator" class="w-20 h-20"></i>
+                    </div>
+                    <div class="absolute -bottom-4 -right-4 w-16 h-16 bg-white rounded-2xl shadow-lg flex items-center justify-center text-indigo-600 -rotate-12 border border-indigo-50">
+                        <i data-lucide="pi" class="w-8 h-8"></i>
+                    </div>
+                </div>
+                <h1 class="text-6xl md:text-8xl font-black mb-6 tracking-tighter">رياضيات <span class="text-indigo-600">بلا حدود</span></h1>
+                <p class="text-xl text-slate-500 max-w-2xl mb-12 leading-relaxed">المنصة التعليمية الرسمية للدكتور R.F.A - طريقك المضمون نحو الدرجة النهائية في الثانوية العامة.</p>
+                <div class="flex flex-wrap justify-center gap-6">
+                    <div class="flex items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                        <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center"><i data-lucide="users"></i></div>
+                        <div class="text-right"><p class="text-[10px] text-slate-400 font-bold uppercase">الطلاب المسجلين</p><p class="font-black" id="stat-students-home">...</p></div>
+                    </div>
+                    <div class="flex items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                        <div class="w-10 h-10 bg-green-50 text-green-600 rounded-xl flex items-center justify-center"><i data-lucide="check-circle"></i></div>
+                        <div class="text-right"><p class="text-[10px] text-slate-400 font-bold uppercase">امتحانات نشطة</p><p class="font-black" id="stat-exams-home">...</p></div>
+                    </div>
+                </div>
+            </main>
+        </section>
+
+        <!-- 2️⃣ LOGIN PAGE -->
+        <section id="login-page" class="hidden min-h-screen flex items-center justify-center p-6 bg-slate-50">
+            <div class="max-w-md w-full glass-card p-10 rounded-[3rem] shadow-2xl border border-white relative">
+                <button onclick="navigateTo('home-page')" class="absolute top-8 left-8 text-slate-400 hover:text-slate-600"><i data-lucide="arrow-left"></i></button>
+                <h2 class="text-3xl font-black text-center mb-2">أهلاً بك مجدداً</h2>
+                <p class="text-slate-400 text-center mb-8 font-medium">سجل دخولك لمتابعة دروسك</p>
+                <div class="space-y-4">
+                    <input type="text" id="auth-code" placeholder="أدخل كود الطالب (RFA-XXXXXX)" class="w-full p-6 bg-slate-50 border-2 border-slate-100 focus:border-indigo-600 rounded-[2rem] outline-none text-center font-black text-2xl tracking-widest placeholder:text-sm placeholder:tracking-normal placeholder:font-medium">
+                    <button id="login-btn" onclick="handleAuth()" class="w-full bg-indigo-600 text-white py-6 rounded-[2rem] font-black text-xl hover:bg-indigo-700 shadow-xl shadow-indigo-200 transition-all active:scale-95">دخول</button>
+                </div>
+                <p class="mt-8 text-center text-xs text-slate-400">في حال فقدان الكود، يرجى التواصل مع السكرتارية</p>
+            </div>
+        </section>
+
+        <!-- 3️⃣ ADMIN DASHBOARD -->
+        <section id="admin-dashboard" class="hidden min-h-screen flex flex-col md:flex-row bg-slate-50">
+            <!-- Sidebar -->
+            <aside class="w-full md:w-80 admin-sidebar text-white p-8 flex flex-col shrink-0">
+                <div class="flex items-center gap-3 mb-12">
+                    <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center font-black text-xl border border-white/20">R</div>
+                    <div><h3 class="font-black leading-tight">غرفة الإدارة</h3><p class="text-[10px] text-indigo-300 font-bold uppercase tracking-wider">Control Panel</p></div>
+                </div>
+                <nav class="space-y-2 flex-1">
+                    <button onclick="switchAdminTab('stats')" class="admin-tab-btn w-full flex items-center gap-4 p-4 rounded-2xl bg-indigo-600 font-bold transition-all" data-tab="stats"><i data-lucide="layout-dashboard"></i> الإحصائيات</button>
+                    <button onclick="switchAdminTab('students')" class="admin-tab-btn w-full flex items-center gap-4 p-4 rounded-2xl hover:bg-white/5 font-bold transition-all" data-tab="students"><i data-lucide="users"></i> الطلاب</button>
+                    <button onclick="switchAdminTab('groups')" class="admin-tab-btn w-full flex items-center gap-4 p-4 rounded-2xl hover:bg-white/5 font-bold transition-all" data-tab="groups"><i data-lucide="layers"></i> المجموعات</button>
+                    <button onclick="switchAdminTab('exams')" class="admin-tab-btn w-full flex items-center gap-4 p-4 rounded-2xl hover:bg-white/5 font-bold transition-all" data-tab="exams"><i data-lucide="clipboard-check"></i> الامتحانات</button>
+                    <button onclick="switchAdminTab('resources')" class="admin-tab-btn w-full flex items-center gap-4 p-4 rounded-2xl hover:bg-white/5 font-bold transition-all" data-tab="resources"><i data-lucide="file-text"></i> المكتبة</button>
+                </nav>
+                <button onclick="logout()" class="mt-8 flex items-center gap-4 p-4 text-red-400 font-bold hover:bg-red-400/10 rounded-2xl transition-all"><i data-lucide="log-out"></i> تسجيل الخروج</button>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 p-6 md:p-12 overflow-y-auto max-h-screen custom-scrollbar">
+                
+                <!-- Tab: Stats -->
+                <div id="admin-tab-stats" class="admin-content">
+                    <h2 class="text-4xl font-black mb-10 tracking-tight">ملخص الأداء</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+                        <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
+                            <i data-lucide="users" class="text-indigo-600 mb-4"></i>
+                            <p class="text-slate-400 text-sm font-bold">إجمالي الطلاب</p>
+                            <h3 class="text-4xl font-black mt-1" id="stat-students">0</h3>
+                        </div>
+                        <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
+                            <i data-lucide="layers" class="text-blue-600 mb-4"></i>
+                            <p class="text-slate-400 text-sm font-bold">المجموعات</p>
+                            <h3 class="text-4xl font-black mt-1" id="stat-groups">0</h3>
+                        </div>
+                        <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
+                            <i data-lucide="check-circle" class="text-green-600 mb-4"></i>
+                            <p class="text-slate-400 text-sm font-bold">امتحانات أونلاين</p>
+                            <h3 class="text-4xl font-black mt-1" id="stat-exams">0</h3>
+                        </div>
+                        <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
+                            <i data-lucide="file" class="text-orange-600 mb-4"></i>
+                            <p class="text-slate-400 text-sm font-bold">موارد تعليمية</p>
+                            <h3 class="text-4xl font-black mt-1" id="stat-resources">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Students -->
+                <div id="admin-tab-students" class="admin-content hidden">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                        <h2 class="text-3xl font-black">إدارة الطلاب</h2>
+                        <button onclick="openModal('modal-student')" class="bg-indigo-600 text-white px-8 py-4 rounded-[1.5rem] font-bold shadow-lg flex items-center gap-2"><i data-lucide="user-plus"></i> إضافة طالب جديد</button>
+                    </div>
+                    <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="p-6 border-b border-slate-50 flex flex-col md:flex-row gap-4">
+                            <input type="text" oninput="filterStudents(this.value)" placeholder="ابحث بالاسم أو الكود..." class="flex-1 p-4 bg-slate-50 rounded-2xl outline-none focus:ring-2 ring-indigo-100">
+                            <select onchange="filterStudentsByGrade(this.value)" class="p-4 bg-slate-50 rounded-2xl outline-none">
+                                <option value="all">كل السنين</option>
+                                <option value="1">الأول الثانوي</option>
+                                <option value="2">الثاني الثانوي</option>
+                                <option value="3">الثالث الثانوي</option>
+                            </select>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right">
+                                <thead class="bg-slate-50/50 text-slate-400 text-sm">
+                                    <tr><th class="p-6 font-bold">الطالب</th><th class="p-6 font-bold">الكود</th><th class="p-6 font-bold">المجموعة</th><th class="p-6 font-bold">الإجراءات</th></tr>
+                                </thead>
+                                <tbody id="students-table" class="divide-y divide-slate-50"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Groups -->
+                <div id="admin-tab-groups" class="admin-content hidden">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-3xl font-black">المجموعات</h2>
+                        <button onclick="openModal('modal-group')" class="bg-slate-800 text-white px-6 py-3 rounded-2xl font-bold flex items-center gap-2"><i data-lucide="plus"></i> مجموعة جديدة</button>
+                    </div>
+                    <div id="groups-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+                </div>
+
+                <!-- Tab: Exams -->
+                <div id="admin-tab-exams" class="admin-content hidden">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-3xl font-black">جدولة الامتحانات</h2>
+                        <button onclick="openModal('modal-exam')" class="bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold flex items-center gap-2"><i data-lucide="timer"></i> جدولة Google Form</button>
+                    </div>
+                    <div id="admin-exams-list" class="space-y-4"></div>
+                </div>
+
+                <!-- Tab: Resources -->
+                <div id="admin-tab-resources" class="admin-content hidden">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-3xl font-black">المكتبة</h2>
+                        <button onclick="openModal('modal-resource')" class="bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold">إضافة مورد</button>
+                    </div>
+                    <div id="resources-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+                </div>
+
+            </main>
+        </section>
+
+        <!-- 4️⃣ STUDENT PORTAL -->
+        <section id="student-portal" class="hidden min-h-screen bg-slate-50 flex flex-col">
+            <header class="bg-indigo-600 text-white p-8 pt-12 md:p-12 md:pt-20 rounded-b-[4rem] relative shadow-2xl overflow-hidden shrink-0">
+                <div class="absolute -top-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-end gap-6 relative z-10">
+                    <div>
+                        <h1 id="user-name" class="text-4xl md:text-5xl font-black mb-2">أهلاً يا بطل!</h1>
+                        <p id="user-info" class="text-indigo-100 font-bold text-lg"></p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                         <div class="bg-white/10 p-4 rounded-3xl border border-white/20 text-center">
+                            <p class="text-[10px] uppercase font-bold text-indigo-200">كود الطالب</p>
+                            <p id="user-code-display" class="font-black text-xl tracking-widest"></p>
+                        </div>
+                        <button onclick="logout()" class="p-5 bg-white/20 rounded-3xl hover:bg-white/30 transition-all border border-white/10"><i data-lucide="log-out"></i></button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="max-w-6xl mx-auto p-6 md:p-12 -mt-10 space-y-12 pb-24 relative z-20 w-full">
+                <!-- Exams Section -->
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-2 h-8 bg-indigo-600 rounded-full"></div>
+                        <h3 class="font-black text-2xl">الامتحانات والمهام الحالية</h3>
+                    </div>
+                    <div id="student-exams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+
+                <!-- Library Section -->
+                <div class="space-y-6">
+                     <div class="flex items-center gap-3">
+                        <div class="w-2 h-8 bg-blue-600 rounded-full"></div>
+                        <h3 class="font-black text-2xl text-slate-800">مكتبة المرحلة</h3>
+                    </div>
+                    <div id="student-resources" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+                </div>
+            </main>
+        </section>
+    </div>
+
+    <!-- 🏗 MODALS (CRUD) -->
+    <!-- Modal: Student -->
+    <div id="modal-student" class="fixed inset-0 bg-slate-950/70 backdrop-blur-md z-[100] flex items-center justify-center hidden p-6">
+        <div class="bg-white w-full max-w-xl rounded-[3rem] p-10 shadow-2xl relative">
+            <h3 class="text-3xl font-black mb-8">إضافة طالب جديد</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="col-span-full"><input type="text" id="s-name" placeholder="الاسم الرباعي للطالب" class="w-full p-5 bg-slate-50 rounded-2xl border-2 border-slate-100 outline-none focus:border-indigo-600 transition-all font-bold"></div>
+                <select id="s-grade" onchange="loadGroupOptionsForStudent(this.value)" class="w-full p-5 bg-slate-50 rounded-2xl border-2 border-slate-100 outline-none font-bold"><option value="" disabled selected>اختر السنة الدراسية</option><option value="1">الأول الثانوي</option><option value="2">الثاني الثانوي</option><option value="3">الثالث الثانوي</option></select>
+                <select id="s-group" class="w-full p-5 bg-slate-50 rounded-2xl border-2 border-slate-100 outline-none font-bold"><option value="">اختر المجموعة</option></select>
+                <input type="tel" id="s-phone" placeholder="رقم الموبايل" class="w-full p-5 bg-slate-50 rounded-2xl border-2 border-slate-100 outline-none font-bold">
+                <input type="tel" id="s-parent" placeholder="رقم ولي الأمر" class="w-full p-5 bg-slate-50 rounded-2xl border-2 border-slate-100 outline-none font-bold">
+            </div>
+            <div class="mt-10 flex gap-4">
+                <button onclick="saveStudent()" class="flex-1 bg-indigo-600 text-white py-5 rounded-2xl font-black text-lg shadow-xl shadow-indigo-100 active:scale-95 transition-all">تسجيل الطالب</button>
+                <button onclick="closeModal('modal-student')" class="px-8 bg-slate-100 text-slate-500 py-5 rounded-2xl font-bold">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Exam -->
+    <div id="modal-exam" class="fixed inset-0 bg-slate-950/70 backdrop-blur-md z-[100] flex items-center justify-center hidden p-6">
+        <div class="bg-white w-full max-w-2xl rounded-[3rem] p-10 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar relative">
+            <h3 class="text-3xl font-black mb-8">جدولة Google Form</h3>
+            <div class="space-y-5">
+                <input type="text" id="ex-title" placeholder="اسم الامتحان (مثلاً: جبر - الدرس الأول)" class="w-full p-5 bg-slate-50 rounded-2xl border-2 border-slate-100 outline-none focus:border-indigo-600 font-bold">
+                <input type="text" id="ex-link" placeholder="رابط Google Form" class="w-full p-5 bg-slate-50 rounded-2xl border-2 border-slate-100 outline-none font-bold">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-xs font-black text-slate-400 mb-2 mr-2">تاريخ البدء</label><input type="datetime-local" id="ex-start" class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-slate-100 outline-none font-bold"></div>
+                    <div><label class="block text-xs font-black text-slate-400 mb-2 mr-2">تاريخ الانتهاء</label><input type="datetime-local" id="ex-end" class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-slate-100 outline-none font-bold"></div>
+                </div>
+                <div><label class="block text-xs font-black text-slate-400 mb-2 mr-2">موعد النتيجة</label><input type="datetime-local" id="ex-res-time" class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-slate-100 outline-none font-bold"></div>
+                <input type="text" id="ex-res-link" placeholder="رابط شيت النتائج (اختياري)" class="w-full p-5 bg-slate-50 rounded-2xl border-2 border-slate-100 outline-none font-bold">
+                <select id="ex-grade" class="w-full p-5 bg-slate-50 rounded-2xl border-2 border-slate-100 outline-none font-bold"><option value="1">الأول الثانوي</option><option value="2">الثاني الثانوي</option><option value="3">الثالث الثانوي</option></select>
+            </div>
+            <div class="mt-10 flex gap-4">
+                <button onclick="saveExam()" class="flex-1 bg-indigo-600 text-white py-5 rounded-2xl font-black shadow-xl shadow-indigo-100 transition-all">حفظ الجدولة</button>
+                <button onclick="closeModal('modal-exam')" class="px-8 bg-slate-100 text-slate-500 py-5 rounded-2xl font-bold">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Group -->
+    <div id="modal-group" class="fixed inset-0 bg-slate-950/70 backdrop-blur-md z-[100] flex items-center justify-center hidden p-6">
+        <div class="bg-white w-full max-w-md rounded-[2.5rem] p-10">
+            <h3 class="text-2xl font-black mb-6">إنشاء مجموعة</h3>
+            <input type="text" id="g-name" placeholder="اسم المجموعة (السبت 5م)" class="w-full p-4 bg-slate-50 rounded-2xl border mb-4 font-bold outline-none">
+            <select id="g-grade" class="w-full p-4 bg-slate-50 rounded-2xl border mb-8 font-bold outline-none"><option value="1">الأول الثانوي</option><option value="2">الثاني الثانوي</option><option value="3">الثالث الثانوي</option></select>
+            <button onclick="saveGroup()" class="w-full bg-slate-800 text-white py-4 rounded-2xl font-black">إضافة المجموعة</button>
+        </div>
+    </div>
+
+    <!-- Modal: Resource -->
+    <div id="modal-resource" class="fixed inset-0 bg-slate-950/70 backdrop-blur-md z-[100] flex items-center justify-center hidden p-6">
+        <div class="bg-white w-full max-w-md rounded-[2.5rem] p-10">
+            <h3 class="text-2xl font-black mb-6">إضافة للمكتبة</h3>
+            <input type="text" id="r-title" placeholder="عنوان الدرس" class="w-full p-4 bg-slate-50 rounded-2xl border mb-4 font-bold outline-none">
+            <input type="text" id="r-link" placeholder="رابط الملف/الفيديو" class="w-full p-4 bg-slate-50 rounded-2xl border mb-4 font-bold outline-none">
+            <select id="r-grade" class="w-full p-4 bg-slate-50 rounded-2xl border mb-4 font-bold outline-none"><option value="1">الأول الثانوي</option><option value="2">الثاني الثانوي</option><option value="3">الثالث الثانوي</option></select>
+            <select id="r-type" class="w-full p-4 bg-slate-50 rounded-2xl border mb-8 font-bold outline-none"><option value="video">فيديو شرح</option><option value="pdf">ملف PDF/ملزمة</option></select>
+            <button onclick="saveResource()" class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-black">حفظ</button>
+        </div>
+    </div>
+
+    <!-- 🌐 SCRIPT -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, doc, getDocs, onSnapshot, query, where, deleteDoc, updateDoc, serverTimestamp, orderBy } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+        // 🔥 Your Provided Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyB1pvnX0sKdr6PS9g4lnthzXIc7vq72VG8",
+            authDomain: "math-platform-8173e.firebaseapp.com",
+            projectId: "math-platform-8173e",
+            storageBucket: "math-platform-8173e.firebasestorage.app",
+            messagingSenderId: "181933074970",
+            appId: "1:181933074970:web:c31a564cb2660bfdb77fa3",
+            measurementId: "G-3J64P51VPX"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const ADMIN_CODE = "RFA-ADMIN-2026";
+        let students = [], groups = [], exams = [], resources = [];
+        let currentUserId = null;
+
+        // UI Helpers
+        window.navigateTo = (id) => {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.openModal = (id) => document.getElementById(id).classList.remove('hidden');
+        window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+        // Auth Handler
+        window.handleAuth = async () => {
+            const inputCode = document.getElementById('auth-code').value.trim().toUpperCase();
+            if(!inputCode) return;
+
+            if(inputCode === ADMIN_CODE) {
+                localStorage.setItem('rfa_role', 'admin');
+                startAdmin();
+            } else {
+                const q = query(collection(db, "students"), where("student_code", "==", inputCode));
+                const snap = await getDocs(q);
+                if(snap.empty) return alert('الكود الذي أدخلته غير موجود بسجلاتنا');
+                
+                const user = { id: snap.docs[0].id, ...snap.docs[0].data(), role: 'student' };
+                localStorage.setItem('rfa_role', 'student');
+                localStorage.setItem('rfa_user_data', JSON.stringify(user));
+                startStudent(user);
+            }
+        };
+
+        window.logout = () => { localStorage.clear(); location.reload(); };
+
+        // Admin Dashboard Logic
+        function startAdmin() {
+            navigateTo('admin-dashboard');
+            
+            // Listeners
+            onSnapshot(collection(db, "students"), snap => {
+                students = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAdminStudents();
+                updateStats();
+            });
+
+            onSnapshot(collection(db, "groups"), snap => {
+                groups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAdminGroups();
+                updateStats();
+            });
+
+            onSnapshot(collection(db, "exams"), snap => {
+                exams = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAdminExams();
+                updateStats();
+            });
+
+            onSnapshot(collection(db, "resources"), snap => {
+                resources = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAdminResources();
+                updateStats();
+            });
+        }
+
+        function updateStats() {
+            document.getElementById('stat-students').innerText = students.length;
+            document.getElementById('stat-groups').innerText = groups.length;
+            document.getElementById('stat-exams').innerText = exams.length;
+            document.getElementById('stat-resources').innerText = resources.length;
+            // Home stats
+            if(document.getElementById('stat-students-home')) document.getElementById('stat-students-home').innerText = students.length + "+ طالب";
+            if(document.getElementById('stat-exams-home')) document.getElementById('stat-exams-home').innerText = exams.filter(e => new Date() < new Date(e.endTime)).length;
+        }
+
+        // Student Management
+        window.saveStudent = async () => {
+            const name = document.getElementById('s-name').value;
+            const grade = document.getElementById('s-grade').value;
+            const group = document.getElementById('s-group').value;
+            if(!name || !grade || !group) return alert('أكمل جميع البيانات');
+
+            const code = "RFA-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+            await addDoc(collection(db, "students"), {
+                name, grade, group, 
+                student_code: code,
+                phone: document.getElementById('s-phone').value,
+                parent_phone: document.getElementById('s-parent').value,
+                createdAt: serverTimestamp()
+            });
+            alert('تم تسجيل الطالب بنجاح! كود الدخول هو: ' + code);
+            closeModal('modal-student');
+        };
+
+        function renderAdminStudents() {
+            const tbody = document.getElementById('students-table');
+            tbody.innerHTML = students.map(s => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="p-6">
+                        <p class="font-black text-slate-800">${s.name}</p>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase">سنة ${s.grade} ثانوي</p>
+                    </td>
+                    <td class="p-6">
+                        <span class="bg-indigo-50 text-indigo-600 px-3 py-1 rounded-lg text-xs font-black border border-indigo-100">${s.student_code}</span>
+                    </td>
+                    <td class="p-6 text-sm text-slate-500 font-bold">${s.group}</td>
+                    <td class="p-6">
+                        <button onclick="deleteDocById('students', '${s.id}')" class="text-red-400 hover:bg-red-50 p-3 rounded-2xl transition-all"><i data-lucide="trash-2"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // Group Management
+        window.saveGroup = async () => {
+            const name = document.getElementById('g-name').value;
+            const grade = document.getElementById('g-grade').value;
+            if(!name) return;
+            await addDoc(collection(db, "groups"), { group_name: name, grade });
+            closeModal('modal-group');
+        };
+
+        function renderAdminGroups() {
+            const grid = document.getElementById('groups-grid');
+            grid.innerHTML = groups.map(g => `
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400"><i data-lucide="layers"></i></div>
+                        <button onclick="deleteDocById('groups', '${g.id}')" class="text-slate-300 hover:text-red-400"><i data-lucide="x"></i></button>
+                    </div>
+                    <h4 class="font-black text-xl">${g.group_name}</h4>
+                    <p class="text-xs text-slate-400 font-bold">الصف ${g.grade} الثانوي</p>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        window.loadGroupOptionsForStudent = (grade) => {
+            const sel = document.getElementById('s-group');
+            const filtered = groups.filter(g => g.grade == grade);
+            sel.innerHTML = '<option value="">اختر المجموعة</option>' + filtered.map(g => `<option value="${g.group_name}">${g.group_name}</option>`).join('');
+        };
+
+        // Exam Scheduling (Google Forms)
+        window.saveExam = async () => {
+            const data = {
+                title: document.getElementById('ex-title').value,
+                link: document.getElementById('ex-link').value,
+                startTime: document.getElementById('ex-start').value,
+                endTime: document.getElementById('ex-end').value,
+                resTime: document.getElementById('ex-res-time').value,
+                resLink: document.getElementById('ex-res-link').value,
+                grade: document.getElementById('ex-grade').value
+            };
+            if(!data.title || !data.link || !data.startTime || !data.endTime) return alert('أكمل مواعيد الامتحان');
+            await addDoc(collection(db, "exams"), data);
+            closeModal('modal-exam');
+        };
+
+        function renderAdminExams() {
+            const list = document.getElementById('admin-exams-list');
+            list.innerHTML = exams.map(ex => {
+                const now = new Date();
+                const start = new Date(ex.startTime);
+                const end = new Date(ex.endTime);
+                let status = "مجدول";
+                let style = "bg-blue-100 text-blue-600";
+                
+                if(now >= start && now <= end) { status = "نشط الآن"; style = "bg-green-100 text-green-600 pulse-live"; }
+                else if(now > end) { status = "منتهي"; style = "bg-slate-100 text-slate-400"; }
+
+                return `
+                <div class="bg-white p-6 rounded-[2rem] border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center gap-4 text-right w-full">
+                        <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600"><i data-lucide="timer"></i></div>
+                        <div>
+                            <h4 class="font-black">${ex.title}</h4>
+                            <p class="text-[10px] text-slate-400 font-bold">موعد البدء: ${start.toLocaleString('ar-EG')}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 shrink-0">
+                        <span class="${style} px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider">${status}</span>
+                        <button onclick="deleteDocById('exams', '${ex.id}')" class="text-red-300 hover:text-red-500"><i data-lucide="trash-2"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // Resources
+        window.saveResource = async () => {
+            const data = {
+                title: document.getElementById('r-title').value,
+                link: document.getElementById('r-link').value,
+                grade: document.getElementById('r-grade').value,
+                type: document.getElementById('r-type').value
+            };
+            await addDoc(collection(db, "resources"), data);
+            closeModal('modal-resource');
+        };
+
+        function renderAdminResources() {
+            const grid = document.getElementById('resources-grid');
+            grid.innerHTML = resources.map(r => `
+                <div class="bg-white p-5 rounded-3xl border border-slate-100 flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400"><i data-lucide="${r.type === 'video' ? 'play' : 'file-text'}"></i></div>
+                        <div><h5 class="font-bold text-sm">${r.title}</h5><p class="text-[10px] text-slate-400">صف ${r.grade}</p></div>
+                    </div>
+                    <button onclick="deleteDocById('resources', '${r.id}')" class="text-red-300"><i data-lucide="trash"></i></button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // Global Delete
+        window.deleteDocById = async (coll, id) => confirm('هل أنت متأكد من الحذف؟') && await deleteDoc(doc(db, coll, id));
+
+        // --- Student Portal Logic ---
+        function startStudent(user) {
+            navigateTo('student-portal');
+            document.getElementById('user-name').innerText = `أهلاً، ${user.name.split(' ')[0]}!`;
+            document.getElementById('user-info').innerText = `الصف ${user.grade} الثانوي • مجموعة ${user.group}`;
+            document.getElementById('user-code-display').innerText = user.student_code;
+
+            // Live updates for exams
+            onSnapshot(collection(db, "exams"), snap => {
+                const list = snap.docs.map(d => ({id: d.id, ...d.data()})).filter(ex => ex.grade == user.grade);
+                renderStudentExams(list);
+            });
+
+            // Live updates for resources
+            onSnapshot(collection(db, "resources"), snap => {
+                const list = snap.docs.map(d => d.data()).filter(r => r.grade == user.grade);
+                document.getElementById('student-resources').innerHTML = list.map(r => `
+                    <a href="${r.link}" target="_blank" class="p-6 bg-white rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col gap-4 text-center items-center">
+                        <div class="w-14 h-14 ${r.type === 'video' ? 'bg-red-50 text-red-500' : 'bg-blue-50 text-blue-500'} rounded-2xl flex items-center justify-center">
+                            <i data-lucide="${r.type === 'video' ? 'play-circle' : 'file-text'}"></i>
+                        </div>
+                        <div><h5 class="font-black text-sm text-slate-800">${r.title}</h5><p class="text-[10px] text-slate-400 mt-1 font-bold uppercase">${r.type === 'video' ? 'فيديو شرح' : 'ملخص PDF'}</p></div>
+                    </a>
+                `).join('') || '<p class="col-span-full text-center text-slate-300 py-10 font-bold">لا توجد دروس مرفوعة لمرحلتك حالياً</p>';
+                lucide.createIcons();
+            });
+        }
+
+        function renderStudentExams(examsList) {
+            const grid = document.getElementById('student-exams-grid');
+            const now = new Date();
+
+            grid.innerHTML = examsList.map(ex => {
+                const start = new Date(ex.startTime);
+                const end = new Date(ex.endTime);
+                const resTime = new Date(ex.resTime);
+                
+                if(now < start) {
+                    // Not started
+                    return `
+                    <div class="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col items-center text-center">
+                        <div class="w-16 h-16 bg-slate-50 text-slate-300 rounded-3xl flex items-center justify-center mb-6"><i data-lucide="lock"></i></div>
+                        <h4 class="font-black text-slate-400 mb-2">${ex.title}</h4>
+                        <div class="bg-indigo-50 text-indigo-600 px-4 py-2 rounded-xl text-[10px] font-black">يفتح تلقائياً: ${start.toLocaleString('ar-EG')}</div>
+                    </div>`;
+                } else if(now >= start && now <= end) {
+                    // LIVE
+                    return `
+                    <div class="bg-white p-8 rounded-[3rem] border-4 border-indigo-600 shadow-2xl relative overflow-hidden flex flex-col items-center text-center">
+                        <div class="absolute top-4 left-4 bg-indigo-600 text-white text-[10px] font-black px-4 py-1 rounded-full pulse-live uppercase">نشط الآن</div>
+                        <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-3xl flex items-center justify-center mb-6 shadow-inner"><i data-lucide="edit-3"></i></div>
+                        <h4 class="font-black text-2xl mb-4 text-slate-800">${ex.title}</h4>
+                        <p class="text-xs text-slate-400 mb-8 font-bold">اضغط أدناه للانتقال للـ Google Form الخاص بالامتحان. ينتهي في ${end.toLocaleTimeString('ar-EG')}</p>
+                        <a href="${ex.link}" target="_blank" class="w-full bg-indigo-600 text-white py-5 rounded-2xl font-black shadow-xl shadow-indigo-100 hover:scale-105 transition-transform">بدء الامتحان الآن</a>
+                    </div>`;
+                } else {
+                    // Ended
+                    const showResult = now >= resTime && ex.resLink;
+                    return `
+                    <div class="bg-slate-100/50 p-8 rounded-[2.5rem] border border-slate-200 flex flex-col items-center text-center grayscale opacity-70">
+                        <h4 class="font-black text-slate-400 mb-4">${ex.title}</h4>
+                        ${showResult ? 
+                            `<a href="${ex.resLink}" target="_blank" class="bg-slate-800 text-white px-6 py-3 rounded-xl font-bold text-sm">عرض النتيجة <i data-lucide="external-link" class="inline w-3 h-3 ml-1"></i></a>` :
+                            `<p class="text-[10px] text-slate-400 font-black uppercase">الامتحان انتهى • النتيجة تظهر ${resTime.toLocaleDateString('ar-EG')}</p>`
+                        }
+                    </div>`;
+                }
+            }).join('') || '<p class="col-span-full text-center text-slate-300 py-10 font-bold">لا يوجد امتحانات مجدولة حالياً</p>';
+            lucide.createIcons();
+        }
+
+        // Shared Logic
+        window.switchAdminTab = (tab) => {
+            document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('bg-indigo-600'));
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('bg-indigo-600');
+            document.querySelectorAll('.admin-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.filterStudents = (val) => {
+            const trs = document.querySelectorAll('#students-table tr');
+            trs.forEach(tr => {
+                const text = tr.innerText.toLowerCase();
+                tr.style.display = text.includes(val.toLowerCase()) ? '' : 'none';
+            });
+        };
+
+        window.onload = () => {
+            const role = localStorage.getItem('rfa_role');
+            if(role === 'admin') startAdmin();
+            else if(role === 'student') startStudent(JSON.parse(localStorage.getItem('rfa_user_data')));
+            
+            // Initial stats for home
+            onSnapshot(collection(db, "students"), snap => {
+                if(document.getElementById('stat-students-home')) document.getElementById('stat-students-home').innerText = snap.docs.length + "+ طالب";
+            });
+            onSnapshot(collection(db, "exams"), snap => {
+                const active = snap.docs.filter(d => new Date() < new Date(d.data().endTime)).length;
+                if(document.getElementById('stat-exams-home')) document.getElementById('stat-exams-home').innerText = active;
+            });
+
+            lucide.createIcons();
+        };
+
+        // Auto-refresh student UI every minute to check timers
+        setInterval(() => {
+            const role = localStorage.getItem('rfa_role');
+            if(role === 'student') {
+                const user = JSON.parse(localStorage.getItem('rfa_user_data'));
+                onSnapshot(collection(db, "exams"), snap => {
+                    const list = snap.docs.map(d => ({id: d.id, ...d.data()})).filter(ex => ex.grade == user.grade);
+                    renderStudentExams(list);
+                });
+            }
+        }, 60000);
+
+    </script>
+</body>
+</html>
